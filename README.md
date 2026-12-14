@@ -1,10 +1,14 @@
-# Claude Conversation Search (Firefox)
+# Conversation Search for Claude (Firefox)
 
 Fork of [smsaladi/claude-search](https://github.com/smsaladi/claude-search) with Firefox support, every matching message shown per result, and automatic dark mode.
 
 A Firefox (and Chrome) extension that adds full-text search across all your Claude conversations with local caching.
 
-![Screenshot](screenshots/screenshot.png)
+| Light | Dark |
+|---|---|
+| ![Light](screenshots/firefox-light.png) | ![Dark](screenshots/firefox-dark.png) |
+
+Not affiliated with or endorsed by Anthropic.
 
 ## Features
 
@@ -95,4 +99,4 @@ Wait for the initial sync to complete (watch the progress bar).
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).

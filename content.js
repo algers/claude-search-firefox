@@ -146,7 +146,7 @@
     // Create container
     const container = document.createElement('div');
     container.id = 'claude-search-extension';
-    container.innerHTML = createDrawerHTML();
+    setHTML(container, createDrawerHTML());
     document.body.appendChild(container);
 
     // Set up event listeners
@@ -387,7 +387,7 @@
       `;
     }).join('');
 
-    container.innerHTML = html;
+    setHTML(container, html);
 
     // Expand/collapse the extra matches without navigating away
     container.querySelectorAll('.result-expand').forEach(btn => {
@@ -423,7 +423,7 @@
   function showInitialState() {
     document.getElementById('search-sort-bar').style.display = 'none';
     const container = document.getElementById('search-results');
-    container.innerHTML = `
+    setHTML(container, `
       <div class="search-empty-state">
         <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"></circle>
@@ -432,19 +432,19 @@
         <h3>Search your conversations</h3>
         <p>Type to search across all your Claude conversations. Results will appear here.</p>
       </div>
-    `;
+    `);
   }
 
   // Show loading state
   function showLoadingState() {
     const container = document.getElementById('search-results');
-    container.innerHTML = '<div class="loading-spinner"></div>';
+    setHTML(container, '<div class="loading-spinner"></div>');
   }
 
   // Show no results state
   function showNoResultsState(query) {
     const container = document.getElementById('search-results');
-    container.innerHTML = `
+    setHTML(container, `
       <div class="search-empty-state">
         <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"></circle>
@@ -455,13 +455,13 @@
         <h3>No results found</h3>
         <p>No conversations match "${escapeHtml(query)}". Try different keywords or sync your conversations.</p>
       </div>
-    `;
+    `);
   }
 
   // Show error state
   function showErrorState(message) {
     const container = document.getElementById('search-results');
-    container.innerHTML = `
+    setHTML(container, `
       <div class="search-empty-state">
         <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"></circle>
@@ -471,7 +471,7 @@
         <h3>Error</h3>
         <p>${escapeHtml(message)}</p>
       </div>
-    `;
+    `);
   }
 
   // Sync conversations from Claude API
@@ -576,11 +576,21 @@
     }
   }
 
+  // Render trusted template markup (all dynamic values are escaped via escapeHtml)
+  // without assigning to innerHTML: parse into an inert document, then move the nodes in.
+  function setHTML(el, markup) {
+    const doc = new DOMParser().parseFromString(markup, 'text/html');
+    el.replaceChildren(...doc.body.childNodes);
+  }
+
   // Helper: Escape HTML
   function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+    return String(text ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   // Helper: Escape regex special characters

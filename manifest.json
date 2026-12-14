@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Claude Conversation Search",
-  "version": "1.1.0",
-  "description": "Full-text search across your Claude conversations with local caching",
+  "name": "Conversation Search for Claude",
+  "version": "1.2.0",
+  "description": "Full-text search across all your Claude conversations, stored locally in your browser.",
   "permissions": [
     "storage",
     "activeTab"
@@ -41,17 +41,22 @@
       "16": "icons/icon16.png",
       "48": "icons/icon48.png"
     },
-    "default_title": "Toggle Claude Search"
+    "default_title": "Search Claude conversations"
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "claude-search@smsaladi",
-      "strict_min_version": "121.0",
+      "id": "claude-search-firefox@algers",
+      "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [
           "none"
         ]
       }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
     }
-  }
+  },
+  "short_name": "Claude Search",
+  "homepage_url": "https://github.com/algers/claude-search-firefox"
 }
