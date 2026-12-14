@@ -340,35 +340,67 @@
     const container = document.getElementById('search-results');
     const searchTerms = query.toLowerCase().split(/\s+/).filter(t => t.length > 0);
 
+    const VISIBLE_MATCHES = 2;
+
+    // Highlight on the raw text, then escape each piece, so terms like "amp" can't break HTML entities
+    const termRegex = searchTerms.length
+      ? new RegExp(`(${searchTerms.map(escapeRegExp).join('|')})`, 'gi')
+      : null;
+    const highlight = (snippet) => {
+      if (!termRegex) return escapeHtml(snippet);
+      return snippet
+        .split(termRegex)
+        .map((part, i) => (i % 2 === 1 ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part)))
+        .join('');
+    };
+
+    const renderMatch = (match, hidden) => {
+      const senderClass = match.sender === 'human' ? 'human' : 'assistant';
+      const senderLabel = match.sender === 'human' ? 'You' : 'Claude';
+      return `
+        <div class="result-match${hidden ? ' result-match-hidden' : ''}">
+          <div class="result-sender ${senderClass}">${senderLabel}</div>
+          <div class="result-snippet">${highlight(match.snippet)}</div>
+        </div>
+      `;
+    };
+
     const html = results.map(result => {
       const dateStr = new Date(result.updated_at).toLocaleDateString();
-      const firstMatch = result.matchingMessages[0];
-
-      // Highlight search terms in snippet
-      let highlightedSnippet = firstMatch ? escapeHtml(firstMatch.snippet) : '';
-      for (const term of searchTerms) {
-        const regex = new RegExp(`(${escapeRegExp(term)})`, 'gi');
-        highlightedSnippet = highlightedSnippet.replace(regex, '<mark>$1</mark>');
-      }
-
-      const senderClass = firstMatch?.sender === 'human' ? 'human' : 'assistant';
+      const matches = result.matchingMessages;
+      const extra = matches.length - VISIBLE_MATCHES;
 
       return `
-        <div class="search-result-item" data-uuid="${result.uuid}">
+        <div class="search-result-item" data-uuid="${escapeHtml(result.uuid)}">
           <h4 class="result-title">${escapeHtml(result.name)}</h4>
           <div class="result-meta">
             <span>${dateStr}</span>
             <span class="match-count">${result.matchCount} match${result.matchCount !== 1 ? 'es' : ''}</span>
           </div>
-          ${firstMatch ? `
-            <div class="result-sender ${senderClass}">${firstMatch.sender}</div>
-            <div class="result-snippet">${highlightedSnippet}</div>
+          ${matches.map((m, i) => renderMatch(m, i >= VISIBLE_MATCHES)).join('')}
+          ${extra > 0 ? `
+            <button type="button" class="result-expand" data-extra="${extra}">
+              Show ${extra} more match${extra !== 1 ? 'es' : ''}
+            </button>
           ` : ''}
         </div>
       `;
     }).join('');
 
     container.innerHTML = html;
+
+    // Expand/collapse the extra matches without navigating away
+    container.querySelectorAll('.result-expand').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const item = btn.closest('.search-result-item');
+        const expanded = item.classList.toggle('expanded');
+        const extra = Number(btn.dataset.extra);
+        btn.textContent = expanded
+          ? 'Show fewer'
+          : `Show ${extra} more match${extra !== 1 ? 'es' : ''}`;
+      });
+    });
 
     // Add click handlers
     container.querySelectorAll('.search-result-item').forEach(item => {

@@ -1,6 +1,8 @@
-# Claude Conversation Search
+# Claude Conversation Search (Firefox)
 
-A Chrome extension that adds full-text search across all your Claude conversations with local caching.
+Fork of [smsaladi/claude-search](https://github.com/smsaladi/claude-search) with Firefox support, every matching message shown per result, and automatic dark mode.
+
+A Firefox (and Chrome) extension that adds full-text search across all your Claude conversations with local caching.
 
 ![Screenshot](screenshots/screenshot.png)
 
@@ -12,6 +14,8 @@ A Chrome extension that adds full-text search across all your Claude conversatio
 - **Incremental updates** - only fetches new or modified conversations
 - **Search highlighting** - matching terms are highlighted in results
 - **Quick navigation** - click any result to jump to that conversation
+- **Dark mode** - follows your browser theme automatically
+- **All matches shown** - every matching message per conversation, with a "show more" expander
 - **Keyboard shortcut** - `Ctrl+Shift+F` (or `Cmd+Shift+F` on Mac) to toggle
 
 ## Installation
