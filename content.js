@@ -32,7 +32,12 @@
   async function fetchWithRetry(url, maxRetries = 3, backoffMs = 1000) {
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
-        const response = await fetch(url);
+        // Firefox: content.fetch runs in the page's context (same origin, cookies, headers as claude.ai itself).
+        // Chrome has no `content` global, so this falls back to the normal fetch.
+        const pageFetch = (typeof content !== 'undefined' && content && typeof content.fetch === 'function')
+          ? (u) => content.fetch(u)
+          : fetch;
+        const response = await pageFetch(url, { credentials: 'include' });
         if (!response.ok) {
           const status = response.status;
           if ((status >= 500 && status < 600) || status === 429) {

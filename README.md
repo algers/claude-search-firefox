@@ -23,6 +23,18 @@ A Chrome extension that adds full-text search across all your Claude conversatio
 5. Select this folder
 6. Visit [claude.ai](https://claude.ai) - you'll see an orange "Search" tab on the right
 
+### Firefox (121+)
+
+The same folder loads in Firefox; the manifest carries both Chrome's `service_worker` and Firefox's `scripts` background keys.
+
+**Temporary (removed on restart):**
+1. Go to `about:debugging#/runtime/this-firefox`
+2. Click **"Load Temporary Add-on…"** and pick `manifest.json`
+
+**Permanent:** Firefox release builds only install signed add-ons. Either sign it as an unlisted add-on on [addons.mozilla.org](https://addons.mozilla.org/developers/) (`npx web-ext sign --channel=unlisted`), or use Firefox Developer Edition / Nightly / ESR with `xpinstall.signatures.required` set to `false` in `about:config` and install the `.xpi`.
+
+If the Search tab doesn't appear, open `about:addons` → Claude Conversation Search → **Permissions** and make sure access to `claude.ai` is allowed.
+
 ## Usage
 
 1. Go to [claude.ai](https://claude.ai) and make sure you're logged in
